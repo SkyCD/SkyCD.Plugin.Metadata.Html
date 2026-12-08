@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using SkyCD.Text.Encodings;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -92,7 +93,7 @@ internal static class HtmlSourceReader
         {
             // Not valid UTF-8: legacy single-byte documents (Windows-1252 and its near neighbours)
             // still decode instead of failing, so a declared legacy charset catalogues.
-            return SkyCD.Plugin.EncodingProfiles.LegacyEncoding.Windows1252.GetString(data, offset, data.Length - offset);
+            return LegacyEncoding.Windows1252.GetString(data, offset, data.Length - offset);
         }
     }
 

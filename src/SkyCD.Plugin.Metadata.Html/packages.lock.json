@@ -49,6 +49,15 @@
         "resolved": "3.0.0-alpha.2",
         "contentHash": "fxJSzGteGzMd6jW76KOriqaofaYPJWy8DXYvYyxfTkAnhNl7Jd9QYtjOX97Ewe2/mcbX094dQbfdp4G4c/2Ylg=="
       },
+      "SkyCD.Text.Encodings": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "TtWyKrU4egKeW3oU8JXgNhYLQCEuBBlHsHuaeAYkFrK/tn7anqPHjx8jMNCRvanqj1JGeWQVq6neScjIibs5Jw==",
+        "dependencies": {
+          "UTF.Unknown": "2.8.0"
+        }
+      },
       "AngleSharp": {
         "type": "Transitive",
         "resolved": "1.8.3",
@@ -80,6 +89,11 @@
         "type": "Transitive",
         "resolved": "3.6.2",
         "contentHash": "q+D+RO368xOuPUU2py2Au3sLK4rlFw3ckJwhoPJTfAzz9c0UeNuFhEQIXr4ge99ywALA5TIt0xb19MvNM7f7KA=="
+      },
+      "UTF.Unknown": {
+        "type": "Transitive",
+        "resolved": "2.8.0",
+        "contentHash": "bpDbg9Hjuenm/vMhxavOb/cLivRBQxhU4Dc6iRPPoEUM80qlAnRQ7c2niLQJPxLV/XBEGGhda5cNLkcQuHxULA=="
       }
     }
   }
