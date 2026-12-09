@@ -24,7 +24,7 @@ public sealed class HtmlPreviewPluginTests
         Assert.Equal(HtmlSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.html.preview", descriptor.Schema.Id);
         Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Empty(descriptor.Schema.Fields);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
 
         // The priority is what makes this page the list thumbnail instead of the text plugin's.
         Assert.True(descriptor.Priority > 0);
@@ -36,13 +36,9 @@ public sealed class HtmlPreviewPluginTests
         var source = HtmlFixtures.Text(Document);
         var plugin = new HtmlPreviewPlugin(new HtmlPluginOptions(maxThumbnailDimension: 320));
 
-        var result = await plugin.GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length),
-            new ByteArrayMediaSource(source),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(plugin, new ByteArrayMetadataStream(source), CancellationToken.None);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
 
         var bytes = artifact.Data.ToArray();
@@ -57,13 +53,12 @@ public sealed class HtmlPreviewPluginTests
     [Fact]
     public async Task ZeroLengthSource_ProducesNoArtifact()
     {
-        var source = new ByteArrayMediaSource([]);
+        var source = new ByteArrayMetadataStream([]);
         var renderer = new StubRenderer(available: true, image: [0x89, 0x50, 0x4E, 0x47]);
 
-        var result = await new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", 0), source, null, CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer), source, CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, renderer.CallCount);
     }
@@ -74,13 +69,9 @@ public sealed class HtmlPreviewPluginTests
         var source = HtmlFixtures.Text("<html><head><script>var x = 1;</script></head><body><script>y();</script></body></html>");
         var renderer = new StubRenderer(available: true, image: [0x89, 0x50, 0x4E, 0x47]);
 
-        var result = await new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length),
-            new ByteArrayMediaSource(source),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer), new ByteArrayMetadataStream(source), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, renderer.CallCount);
     }
 
@@ -90,13 +81,9 @@ public sealed class HtmlPreviewPluginTests
         var source = HtmlFixtures.Text("   \n\n\t\n");
         var renderer = new StubRenderer(available: true, image: [0x89, 0x50, 0x4E, 0x47]);
 
-        var result = await new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length),
-            new ByteArrayMediaSource(source),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer), new ByteArrayMetadataStream(source), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, renderer.CallCount);
     }
 
@@ -104,16 +91,12 @@ public sealed class HtmlPreviewPluginTests
     public async Task UnavailableRenderer_ProducesNoArtifact()
     {
         var source = HtmlFixtures.Text(Document);
-        var mediaSource = new ByteArrayMediaSource(source);
+        var mediaSource = new ByteArrayMetadataStream(source);
         var renderer = new StubRenderer(available: false, image: [0x89, 0x50, 0x4E, 0x47]);
 
-        var result = await new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length),
-            mediaSource,
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer), mediaSource, CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, renderer.CallCount);
         Assert.True(mediaSource.ChargedBytes > 0);
     }
@@ -124,13 +107,9 @@ public sealed class HtmlPreviewPluginTests
         var source = HtmlFixtures.Text(Document);
         var renderer = new StubRenderer(available: true, image: null);
 
-        var result = await new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length),
-            new ByteArrayMediaSource(source),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(HtmlPluginOptions.Default, renderer), new ByteArrayMetadataStream(source), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(1, renderer.CallCount);
     }
 
@@ -141,13 +120,9 @@ public sealed class HtmlPreviewPluginTests
         var renderer = new StubRenderer(available: true, image: [0x89, 0x50, 0x4E, 0x47]);
         var options = new HtmlPluginOptions(maxThumbnailDimension: 256);
 
-        var result = await new HtmlPreviewPlugin(options, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length),
-            new ByteArrayMediaSource(source),
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(options, renderer), new ByteArrayMetadataStream(source), CancellationToken.None);
 
-        Assert.Single(result.Artifacts);
+        Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal(1, renderer.CallCount);
         Assert.Equal(256, renderer.MaxDimension);
 
@@ -181,17 +156,13 @@ public sealed class HtmlPreviewPluginTests
     [Fact]
     public async Task OversizedSource_ProducesNoPreviewAndChargesNothing()
     {
-        var source = new ByteArrayMediaSource(HtmlFixtures.Text(Document));
+        var source = new ByteArrayMetadataStream(HtmlFixtures.Text(Document));
         var renderer = new StubRenderer(available: true, image: [0x89, 0x50, 0x4E, 0x47]);
         var options = new HtmlPluginOptions(maxSourceBytes: 16);
 
-        var result = await new HtmlPreviewPlugin(options, renderer).GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", 1024),
-            source,
-            progress: null,
-            CancellationToken.None);
+        var result = await GatherPreviewAsync(new HtmlPreviewPlugin(options, renderer), source, CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, renderer.CallCount);
     }
@@ -199,12 +170,11 @@ public sealed class HtmlPreviewPluginTests
     [Fact]
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
-        var source = new ByteArrayMediaSource(HtmlFixtures.Text(Document));
+        var source = new ByteArrayMetadataStream(HtmlFixtures.Text(Document));
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new HtmlPreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(".html", "text/html", source.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherPreviewAsync(new HtmlPreviewPlugin(), source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -214,6 +184,13 @@ public sealed class HtmlPreviewPluginTests
     {
         Assert.Throws<ArgumentNullException>(() =>
             new HtmlPreviewPlugin(HtmlPluginOptions.Default, null!));
+    }
+
+    private static async Task<MediaPreviewArtifact?> GatherPreviewAsync(HtmlPreviewPlugin plugin,
+        ByteArrayMetadataStream source, CancellationToken token)
+    {
+        var properties = await HtmlMetadataPluginTests.GatherAsync(plugin, source, token);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
     }
 
     private sealed class StubRenderer(bool available, byte[]? image) : IHtmlThumbnailRenderer
