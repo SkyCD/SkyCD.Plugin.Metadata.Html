@@ -26,21 +26,12 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private readonly HtmlPluginOptions options;
 
@@ -57,46 +48,43 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
     public MediaDescriptor Descriptor =>
         new(HtmlSchema.Extensions, HtmlSchema.ContentTypes, HtmlSchema.Metadata);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         var text = await HtmlSourceReader
-            .ReadTextAsync(item, source, options.MaxSourceBytes, cancellationToken)
+            .ReadTextAsync(input, properties, options.MaxSourceBytes, cancellationToken)
             .ConfigureAwait(false);
 
-        progress?.Report(new MediaProgress(0.4));
+        input.Progress?.Report(new MediaProgress(0.4));
 
         var document = HtmlDocumentReader.Read(text, options, cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
-        progress?.Report(new MediaProgress(0.7));
+        input.Progress?.Report(new MediaProgress(0.7));
 
-        var values = new List<MediaMetadataValue>
-        {
-            new(HtmlSchema.Container, MediaMetadataType.Text, Text: "html"),
-            new(HtmlSchema.HasBaseHref, MediaMetadataType.Boolean, Boolean: document.HasBaseHref),
-            new(HtmlSchema.LinkCount, MediaMetadataType.Integer, Integer: document.LinkCount),
-            new(HtmlSchema.ImageCount, MediaMetadataType.Integer, Integer: document.ImageCount),
-            new(HtmlSchema.ScriptCount, MediaMetadataType.Integer, Integer: document.ScriptCount),
-            new(HtmlSchema.WordCount, MediaMetadataType.Integer, Integer: CountWords(document.Text)),
-            new(HtmlSchema.CharacterCount, MediaMetadataType.Integer, Integer: document.Text.Length)
-        };
+        properties[HtmlSchema.Container] = "html";
+        properties[HtmlSchema.HasBaseHref] = document.HasBaseHref;
+        properties[HtmlSchema.LinkCount] = document.LinkCount;
+        properties[HtmlSchema.ImageCount] = document.ImageCount;
+        properties[HtmlSchema.ScriptCount] = document.ScriptCount;
+        properties[HtmlSchema.WordCount] = CountWords(document.Text);
+        properties[HtmlSchema.CharacterCount] = document.Text.Length;
 
-        AddText(values, HtmlSchema.Title, document.Title);
-        AddText(values, HtmlSchema.Description, document.Description);
-        AddText(values, HtmlSchema.Keywords, document.Keywords);
-        AddText(values, HtmlSchema.Author, document.Author);
-        AddText(values, HtmlSchema.Generator, document.Generator);
-        AddText(values, HtmlSchema.Language, document.Language);
-        AddText(values, HtmlSchema.DeclaredCharset, document.DeclaredCharset);
+        AddText(properties, HtmlSchema.Title, document.Title);
+        AddText(properties, HtmlSchema.Description, document.Description);
+        AddText(properties, HtmlSchema.Keywords, document.Keywords);
+        AddText(properties, HtmlSchema.Author, document.Author);
+        AddText(properties, HtmlSchema.Generator, document.Generator);
+        AddText(properties, HtmlSchema.Language, document.Language);
+        AddText(properties, HtmlSchema.DeclaredCharset, document.DeclaredCharset);
 
-        AddTextExcerpt(values, document.Text, cancellationToken);
+        AddTextExcerpt(properties, document.Text, cancellationToken);
 
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(values);
+        input.Progress?.Report(new MediaProgress(1));
+        return MetadataGatheringResult.Success(SourceId);
     }
 
     private static int CountWords(string text)
@@ -119,7 +107,7 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
         return count;
     }
 
-    private void AddTextExcerpt(List<MediaMetadataValue> values, string text, CancellationToken cancellationToken)
+    private void AddTextExcerpt(IDictionary<string, object> properties, string text, CancellationToken cancellationToken)
     {
         if (text.Length == 0)
         {
@@ -142,12 +130,11 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
             return;
         }
 
-        values.Add(new MediaMetadataValue(HtmlSchema.TextExcerpt, MediaMetadataType.Text, Text: excerpt));
-        values.Add(new MediaMetadataValue(HtmlSchema.TextExcerptTruncated, MediaMetadataType.Boolean,
-            Boolean: truncated));
+        properties[HtmlSchema.TextExcerpt] = excerpt;
+        properties[HtmlSchema.TextExcerptTruncated] = truncated;
     }
 
-    private void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -160,6 +147,6 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
             value = value[..options.MaxMetadataValueCharacters];
         }
 
-        values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: value));
+        properties[key] = value;
     }
 }

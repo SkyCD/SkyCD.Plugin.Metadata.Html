@@ -46,24 +46,23 @@ public static class HtmlSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container, MediaMetadataType.Text),
-        new MediaMetadataField(Title, MediaMetadataType.Text),
-        new MediaMetadataField(Description, MediaMetadataType.Text),
-        new MediaMetadataField(Keywords, MediaMetadataType.Text),
-        new MediaMetadataField(Author, MediaMetadataType.Text),
-        new MediaMetadataField(Generator, MediaMetadataType.Text),
-        new MediaMetadataField(Language, MediaMetadataType.Text),
-        new MediaMetadataField(DeclaredCharset, MediaMetadataType.Text),
-        new MediaMetadataField(HasBaseHref, MediaMetadataType.Boolean),
-        new MediaMetadataField(LinkCount, MediaMetadataType.Integer),
-        new MediaMetadataField(ImageCount, MediaMetadataType.Integer),
-        new MediaMetadataField(ScriptCount, MediaMetadataType.Integer),
-        new MediaMetadataField(WordCount, MediaMetadataType.Integer),
-        new MediaMetadataField(CharacterCount, MediaMetadataType.Integer),
-        new MediaMetadataField(TextExcerpt, MediaMetadataType.Text),
-        new MediaMetadataField(TextExcerptTruncated, MediaMetadataType.Boolean)
+        new MediaMetadataField(Container),
+        new MediaMetadataField(Title),
+        new MediaMetadataField(Description),
+        new MediaMetadataField(Keywords),
+        new MediaMetadataField(Author),
+        new MediaMetadataField(Generator),
+        new MediaMetadataField(Language),
+        new MediaMetadataField(DeclaredCharset),
+        new MediaMetadataField(HasBaseHref),
+        new MediaMetadataField(LinkCount),
+        new MediaMetadataField(ImageCount),
+        new MediaMetadataField(ScriptCount),
+        new MediaMetadataField(WordCount),
+        new MediaMetadataField(CharacterCount),
+        new MediaMetadataField(TextExcerpt),
+        new MediaMetadataField(TextExcerptTruncated)
     ]);
 
-    /// <summary>Preview results carry the rendered page image rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }
