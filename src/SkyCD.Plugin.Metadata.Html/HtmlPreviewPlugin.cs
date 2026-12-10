@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -104,7 +105,7 @@ public sealed class HtmlPreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(ThumbnailContentType, png);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ThumbnailContentType, png);
         return MetadataGatheringResult.Success(SourceId);
     }
 }
