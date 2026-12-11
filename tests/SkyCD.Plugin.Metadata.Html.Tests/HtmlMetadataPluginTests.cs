@@ -182,7 +182,7 @@ public class HtmlMetadataPluginTests
         var result = await ExtractAsync(HtmlFixtures.Full());
 
         Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
+        Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
     }
 
     [Fact]

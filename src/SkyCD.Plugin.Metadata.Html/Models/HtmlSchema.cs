@@ -47,23 +47,23 @@ public static class HtmlSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Description),
-        new MediaMetadataField(Keywords),
-        new MediaMetadataField(Author),
-        new MediaMetadataField(Generator),
-        new MediaMetadataField(Language),
-        new MediaMetadataField(DeclaredCharset),
-        new MediaMetadataField(HasBaseHref),
-        new MediaMetadataField(LinkCount),
-        new MediaMetadataField(ImageCount),
-        new MediaMetadataField(ScriptCount),
-        new MediaMetadataField(WordCount),
-        new MediaMetadataField(CharacterCount),
-        new MediaMetadataField(TextExcerpt),
-        new MediaMetadataField(TextExcerptTruncated)
+        Container,
+        Title,
+        Description,
+        Keywords,
+        Author,
+        Generator,
+        Language,
+        DeclaredCharset,
+        HasBaseHref,
+        LinkCount,
+        ImageCount,
+        ScriptCount,
+        WordCount,
+        CharacterCount,
+        TextExcerpt,
+        TextExcerptTruncated
     ]);
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }
