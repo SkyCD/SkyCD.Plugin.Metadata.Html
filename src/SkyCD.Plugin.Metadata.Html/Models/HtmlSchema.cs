@@ -12,10 +12,8 @@ namespace SkyCD.Plugin.Metadata.Html.Models;
 public static class HtmlSchema
 {
     public const string MetadataSchemaId = "skycd.html.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.html.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Container = "Container";
     public const string Title = "Title";
@@ -45,24 +43,4 @@ public static class HtmlSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["text/html"];
 
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Container,
-        Title,
-        Description,
-        Keywords,
-        Author,
-        Generator,
-        Language,
-        DeclaredCharset,
-        HasBaseHref,
-        LinkCount,
-        ImageCount,
-        ScriptCount,
-        WordCount,
-        CharacterCount,
-        TextExcerpt,
-        TextExcerptTruncated
-    ];
-
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

@@ -21,7 +21,7 @@ namespace SkyCD.Plugin.Metadata.Html;
 /// </remarks>
 public sealed class HtmlMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => HtmlSchema.MetadataSchemaId;
     public string DisplayName => "Html Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -43,10 +43,6 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => HtmlSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => HtmlSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => HtmlSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => HtmlSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => HtmlSchema.ContentTypes;
     public int GatheringPriority => 0;

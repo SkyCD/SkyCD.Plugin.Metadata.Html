@@ -17,15 +17,12 @@ public sealed class HtmlPreviewPluginTests
     private const string Document = "<html><head><title>Release Notes</title></head><body><h1>Release Notes</h1><p>Some <em>emphasised</em> body text.</p><h2>Section</h2><ul><li>first item</li><li>second item</li></ul></body></html>";
 
     [Fact]
-    public void Descriptor_ClaimsTheSameSourcesAsMetadata_WithItsOwnPreviewSchema()
+    public void Descriptor_ClaimsTheSameSourcesAsMetadata()
     {
         var descriptor = new HtmlPreviewPlugin();
 
         Assert.Equal(HtmlSchema.Extensions, descriptor.SupportedExtensions);
         Assert.Equal(HtmlSchema.ContentTypes, descriptor.SupportedContentTypes);
-        Assert.Equal("skycd.html.preview", descriptor.OutputSchemaId);
-        Assert.Equal(2, descriptor.OutputSchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
 
         // The priority is what makes this page the list thumbnail instead of the text plugin's.
         Assert.True(descriptor.GatheringPriority > 0);

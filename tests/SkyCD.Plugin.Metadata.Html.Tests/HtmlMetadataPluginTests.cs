@@ -14,14 +14,13 @@ namespace SkyCD.Plugin.Metadata.Html.Tests;
 public class HtmlMetadataPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsHtmlAndAVersionedSchema()
+    public void Descriptor_ClaimsHtml()
     {
         var descriptor = new HtmlMetadataPlugin();
 
         Assert.Equal([".html", ".htm"], descriptor.SupportedExtensions);
         Assert.Equal(["text/html"], descriptor.SupportedContentTypes);
-        Assert.Equal("skycd.html.metadata", descriptor.OutputSchemaId);
-        Assert.Equal(1, descriptor.OutputSchemaVersion);
+
     }
 
     [Fact]
@@ -173,15 +172,6 @@ public class HtmlMetadataPluginTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new HtmlMetadataPlugin(), mediaSource, cancelled.Token));
 
         Assert.Equal(0, mediaSource.ChargedBytes);
-    }
-
-    [Fact]
-    public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
-    {
-        var result = await ExtractAsync(HtmlFixtures.Full());
-
-        Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(key, HtmlSchema.MetadataPropertyKeys));
     }
 
     [Fact]

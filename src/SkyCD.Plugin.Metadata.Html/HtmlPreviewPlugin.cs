@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.Metadata.Html;
 /// </summary>
 public sealed class HtmlPreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => HtmlSchema.PreviewSchemaId;
     public string DisplayName => "HTML Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -51,10 +51,6 @@ public sealed class HtmlPreviewPlugin : IMetadataGatherer
         this.renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
     }
 
-    public string OutputSchemaId => HtmlSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => HtmlSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => HtmlSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => HtmlSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => HtmlSchema.ContentTypes;
     public int GatheringPriority => PreviewPriority;
