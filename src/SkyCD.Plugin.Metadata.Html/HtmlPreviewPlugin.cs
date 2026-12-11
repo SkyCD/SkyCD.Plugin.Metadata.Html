@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.Metadata.Html;
 /// </summary>
 public sealed class HtmlPreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "HTML Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -54,8 +54,7 @@ public sealed class HtmlPreviewPlugin : IMetadataGatherer
     }
 
     public MediaDescriptor Descriptor =>
-        new(HtmlSchema.Extensions, HtmlSchema.ContentTypes, HtmlSchema.Preview,
-            Priority: PreviewPriority);
+        HtmlSchema.Preview with { Extensions = HtmlSchema.Extensions, ContentTypes = HtmlSchema.ContentTypes, Priority = PreviewPriority };
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
