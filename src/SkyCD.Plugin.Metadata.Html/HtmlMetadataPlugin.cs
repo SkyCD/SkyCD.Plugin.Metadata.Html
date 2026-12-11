@@ -21,11 +21,9 @@ namespace SkyCD.Plugin.Metadata.Html;
 /// </remarks>
 public sealed class HtmlMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Html Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -45,8 +43,14 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        HtmlSchema.Metadata with { Extensions = HtmlSchema.Extensions, ContentTypes = HtmlSchema.ContentTypes };
+    public string OutputSchemaId => HtmlSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => HtmlSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => HtmlSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => HtmlSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => HtmlSchema.ContentTypes;
+    public int FilePriority => 0;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

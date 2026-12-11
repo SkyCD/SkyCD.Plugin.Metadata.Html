@@ -19,16 +19,16 @@ public sealed class HtmlPreviewPluginTests
     [Fact]
     public void Descriptor_ClaimsTheSameSourcesAsMetadata_WithItsOwnPreviewSchema()
     {
-        var descriptor = new HtmlPreviewPlugin().Descriptor;
+        var descriptor = new HtmlPreviewPlugin();
 
-        Assert.Equal(HtmlSchema.Extensions, descriptor.Extensions);
-        Assert.Equal(HtmlSchema.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal("skycd.html.preview", descriptor.SchemaId);
-        Assert.Equal(2, descriptor.SchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
+        Assert.Equal(HtmlSchema.Extensions, descriptor.FileExtensions);
+        Assert.Equal(HtmlSchema.ContentTypes, descriptor.FileContentTypes);
+        Assert.Equal("skycd.html.preview", descriptor.OutputSchemaId);
+        Assert.Equal(2, descriptor.OutputSchemaVersion);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
 
         // The priority is what makes this page the list thumbnail instead of the text plugin's.
-        Assert.True(descriptor.Priority > 0);
+        Assert.True(descriptor.FilePriority > 0);
     }
 
     [Fact]

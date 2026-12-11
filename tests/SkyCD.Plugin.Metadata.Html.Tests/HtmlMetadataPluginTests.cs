@@ -16,12 +16,12 @@ public class HtmlMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsHtmlAndAVersionedSchema()
     {
-        var descriptor = new HtmlMetadataPlugin().Descriptor;
+        var descriptor = new HtmlMetadataPlugin();
 
-        Assert.Equal([".html", ".htm"], descriptor.Extensions);
-        Assert.Equal(["text/html"], descriptor.ContentTypes);
-        Assert.Equal("skycd.html.metadata", descriptor.SchemaId);
-        Assert.Equal(1, descriptor.SchemaVersion);
+        Assert.Equal([".html", ".htm"], descriptor.FileExtensions);
+        Assert.Equal(["text/html"], descriptor.FileContentTypes);
+        Assert.Equal("skycd.html.metadata", descriptor.OutputSchemaId);
+        Assert.Equal(1, descriptor.OutputSchemaVersion);
     }
 
     [Fact]
@@ -178,11 +178,10 @@ public class HtmlMetadataPluginTests
     [Fact]
     public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
     {
-        var schema = HtmlSchema.Metadata;
         var result = await ExtractAsync(HtmlFixtures.Full());
 
         Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
+        Assert.All(result.Keys, key => Assert.Contains(key, HtmlSchema.MetadataPropertyKeys));
     }
 
     [Fact]
