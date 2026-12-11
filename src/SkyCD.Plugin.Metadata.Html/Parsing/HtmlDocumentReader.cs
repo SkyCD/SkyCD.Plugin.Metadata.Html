@@ -58,7 +58,7 @@ internal static class HtmlDocumentReader
         }
         catch (Exception exception)
         {
-            throw new HtmlDecodeException("the document structure could not be parsed", exception);
+            throw new HtmlDocumentParseException(exception);
         }
 
         cancellationToken.ThrowIfCancellationRequested();

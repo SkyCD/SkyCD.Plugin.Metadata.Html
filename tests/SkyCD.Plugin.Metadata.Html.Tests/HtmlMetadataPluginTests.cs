@@ -135,19 +135,19 @@ public class HtmlMetadataPluginTests
     [Fact]
     public async Task BinarySource_FailsWithADecodeError()
     {
-        await Assert.ThrowsAsync<HtmlDecodeException>(() => ExtractAsync(HtmlFixtures.WithNullByte()));
+        await Assert.ThrowsAsync<HtmlBinarySourceException>(() => ExtractAsync(HtmlFixtures.WithNullByte()));
     }
 
     [Fact]
     public async Task EmptySource_FailsWithADecodeError()
     {
-        await Assert.ThrowsAsync<HtmlDecodeException>(() => ExtractAsync([]));
+        await Assert.ThrowsAsync<HtmlEmptySourceException>(() => ExtractAsync([]));
     }
 
     [Fact]
     public async Task DeeplyNestedDocument_FailsWithADecodeError()
     {
-        await Assert.ThrowsAsync<HtmlDecodeException>(() => ExtractAsync(HtmlFixtures.DeeplyNested()));
+        await Assert.ThrowsAsync<HtmlDocumentParseException>(() => ExtractAsync(HtmlFixtures.DeeplyNested()));
     }
 
     [Fact]

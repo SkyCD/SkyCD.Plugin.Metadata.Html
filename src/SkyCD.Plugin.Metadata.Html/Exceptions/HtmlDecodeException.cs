@@ -5,21 +5,21 @@ namespace SkyCD.Plugin.Metadata.Html.Exceptions;
 /// <summary>
 /// Exception thrown when a source claims to be HTML but cannot be decoded or parsed.
 /// </summary>
-public sealed class HtmlDecodeException : Exception
+public abstract class HtmlDecodeException : Exception
 {
     private const string PredefinedMessage = "The HTML document could not be read.";
 
-    public HtmlDecodeException()
+    protected HtmlDecodeException()
         : base(PredefinedMessage)
     {
     }
 
-    public HtmlDecodeException(string details)
+    protected HtmlDecodeException(string details)
         : base($"{PredefinedMessage} Details: {details}")
     {
     }
 
-    public HtmlDecodeException(string details, Exception innerException)
+    protected HtmlDecodeException(string details, Exception innerException)
         : base($"{PredefinedMessage} Details: {details}", innerException)
     {
     }
