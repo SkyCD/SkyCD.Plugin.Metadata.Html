@@ -1,0 +1,13 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        html:
+          exceptions:
+            html_binary_source_exception: "Šaltinyje vietoj HTML teksto yra dvejetainių duomenų."
+            html_document_parse_exception: "Nepavyko nuskaityti HTML dokumento struktūros."
+            html_empty_source_exception: "HTML šaltinis tuščias."
+            html_invalid_utf16_exception: "HTML šaltinyje nėra tinkamo UTF-16 teksto."
+            html_source_too_large_exception: "HTML šaltinis viršija palaikomą dydžio ribą."
+            html_truncated_source_exception: "HTML šaltinis baigėsi anksčiau, nei perskaityti visi numatyti duomenys."
+            html_truncated_utf16_bom_exception: "HTML šaltinio UTF-16 baitų eilės tvarkos žymė nepilna."

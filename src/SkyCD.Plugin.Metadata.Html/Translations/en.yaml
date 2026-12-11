@@ -1,0 +1,13 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        html:
+          exceptions:
+            html_binary_source_exception: "The source contains binary data instead of HTML text."
+            html_document_parse_exception: "The HTML document structure could not be read."
+            html_empty_source_exception: "The HTML source is empty."
+            html_invalid_utf16_exception: "The HTML source does not contain valid UTF-16 text."
+            html_source_too_large_exception: "The HTML source exceeds the supported size limit."
+            html_truncated_source_exception: "The HTML source ended before all expected data could be read."
+            html_truncated_utf16_bom_exception: "The UTF-16 byte-order mark in the HTML source is incomplete."
