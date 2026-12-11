@@ -50,7 +50,7 @@ internal static class HtmlSourceReader
             }
             catch (EndOfStreamException exception)
             {
-                throw new HtmlDecodeException("the source ended before its reported length", exception);
+                throw new HtmlTruncatedSourceException(exception);
             }
         }
         else
@@ -73,12 +73,12 @@ internal static class HtmlSourceReader
         }
 
         if (bytes.Length == 0)
-            throw new HtmlDecodeException("the source is empty");
+            throw new HtmlEmptySourceException();
 
         var text = Decode(bytes);
         if (text.Contains('\0'))
         {
-            throw new HtmlDecodeException("the source contains binary data");
+            throw new HtmlBinarySourceException();
         }
 
         return text;
@@ -115,7 +115,7 @@ internal static class HtmlSourceReader
     {
         if ((data.Length - offset) % 2 != 0)
         {
-            throw new HtmlDecodeException("the source has a truncated UTF-16 byte-order mark");
+            throw new HtmlTruncatedUtf16BomException();
         }
 
         try
@@ -124,7 +124,7 @@ internal static class HtmlSourceReader
         }
         catch (DecoderFallbackException exception)
         {
-            throw new HtmlDecodeException("the source is not valid UTF-16 text", exception);
+            throw new HtmlInvalidUtf16Exception(exception);
         }
     }
 }
