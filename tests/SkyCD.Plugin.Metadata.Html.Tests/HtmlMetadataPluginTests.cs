@@ -18,8 +18,8 @@ public class HtmlMetadataPluginTests
     {
         var descriptor = new HtmlMetadataPlugin();
 
-        Assert.Equal([".html", ".htm"], descriptor.FileExtensions);
-        Assert.Equal(["text/html"], descriptor.FileContentTypes);
+        Assert.Equal([".html", ".htm"], descriptor.SupportedExtensions);
+        Assert.Equal(["text/html"], descriptor.SupportedContentTypes);
         Assert.Equal("skycd.html.metadata", descriptor.OutputSchemaId);
         Assert.Equal(1, descriptor.OutputSchemaVersion);
     }
