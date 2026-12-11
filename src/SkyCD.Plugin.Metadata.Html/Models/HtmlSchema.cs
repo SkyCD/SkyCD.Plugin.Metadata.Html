@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,10 +12,8 @@ namespace SkyCD.Plugin.Metadata.Html.Models;
 public static class HtmlSchema
 {
     public const string MetadataSchemaId = "skycd.html.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.html.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Container = "Container";
     public const string Title = "Title";
@@ -45,25 +43,4 @@ public static class HtmlSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["text/html"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Description),
-        new MediaMetadataField(Keywords),
-        new MediaMetadataField(Author),
-        new MediaMetadataField(Generator),
-        new MediaMetadataField(Language),
-        new MediaMetadataField(DeclaredCharset),
-        new MediaMetadataField(HasBaseHref),
-        new MediaMetadataField(LinkCount),
-        new MediaMetadataField(ImageCount),
-        new MediaMetadataField(ScriptCount),
-        new MediaMetadataField(WordCount),
-        new MediaMetadataField(CharacterCount),
-        new MediaMetadataField(TextExcerpt),
-        new MediaMetadataField(TextExcerptTruncated)
-    ]);
-
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }
