@@ -1,3 +1,4 @@
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -32,14 +33,12 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
 
     private readonly HtmlPluginOptions options;
 
-    public HtmlMetadataPlugin()
-        : this(HtmlPluginOptions.Default)
+    public HtmlMetadataPlugin(ITranslationRegistry registry, HtmlPluginOptions? options = null)
     {
-    }
-
-    public HtmlMetadataPlugin(HtmlPluginOptions options)
-    {
-        this.options = options ?? throw new ArgumentNullException(nameof(options));
+        this.options = options ?? HtmlPluginOptions.Default;
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(HtmlMetadataPlugin).Assembly,
+            "SkyCD.Plugin.Metadata.Html.Translations."));
     }
 
     public IReadOnlyList<string> SupportedExtensions => HtmlSchema.Extensions;

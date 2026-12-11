@@ -16,7 +16,7 @@ public class HtmlMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsHtml()
     {
-        var descriptor = new HtmlMetadataPlugin();
+        var descriptor = new HtmlMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Equal([".html", ".htm"], descriptor.SupportedExtensions);
         Assert.Equal(["text/html"], descriptor.SupportedContentTypes);
@@ -98,7 +98,7 @@ public class HtmlMetadataPluginTests
     [Fact]
     public async Task MetadataValues_AreBounded()
     {
-        var plugin = new HtmlMetadataPlugin(new HtmlPluginOptions(maxMetadataValueCharacters: 5));
+        var plugin = new HtmlMetadataPlugin(new RecordingTranslationRegistry(), new HtmlPluginOptions(maxMetadataValueCharacters: 5));
 
         var result = await GatherAsync(plugin, new ByteArrayMetadataStream(HtmlFixtures.Full()), CancellationToken.None);
 
@@ -108,7 +108,7 @@ public class HtmlMetadataPluginTests
     [Fact]
     public async Task TextExcerpt_IsCutAtTheBoundAndTruncationIsReported()
     {
-        var plugin = new HtmlMetadataPlugin(new HtmlPluginOptions(maxTextExcerptCharacters: 10));
+        var plugin = new HtmlMetadataPlugin(new RecordingTranslationRegistry(), new HtmlPluginOptions(maxTextExcerptCharacters: 10));
         var source = HtmlFixtures.Full();
 
         var result = await GatherAsync(plugin, new ByteArrayMetadataStream(source), CancellationToken.None);
@@ -154,7 +154,7 @@ public class HtmlMetadataPluginTests
     {
         var source = HtmlFixtures.Full();
         var mediaSource = new ByteArrayMetadataStream(source);
-        var plugin = new HtmlMetadataPlugin(new HtmlPluginOptions(maxSourceBytes: source.Length - 1));
+        var plugin = new HtmlMetadataPlugin(new RecordingTranslationRegistry(), new HtmlPluginOptions(maxSourceBytes: source.Length - 1));
 
         await Assert.ThrowsAsync<HtmlSourceTooLargeException>(() => GatherAsync(plugin, mediaSource, CancellationToken.None));
 
@@ -169,7 +169,7 @@ public class HtmlMetadataPluginTests
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new HtmlMetadataPlugin(), mediaSource, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new HtmlMetadataPlugin(new RecordingTranslationRegistry()), mediaSource, cancelled.Token));
 
         Assert.Equal(0, mediaSource.ChargedBytes);
     }
@@ -191,7 +191,7 @@ public class HtmlMetadataPluginTests
         var source = HtmlFixtures.Full();
         var mediaSource = new ByteArrayMetadataStream(source);
 
-        await GatherAsync(new HtmlMetadataPlugin(), mediaSource, CancellationToken.None);
+        await GatherAsync(new HtmlMetadataPlugin(new RecordingTranslationRegistry()), mediaSource, CancellationToken.None);
 
         Assert.Equal(source.Length, mediaSource.ChargedBytes);
         Assert.True(mediaSource.ReadCount < 16,
@@ -199,7 +199,7 @@ public class HtmlMetadataPluginTests
     }
 
     private static Task<Dictionary<string, object>> ExtractAsync(byte[] source) =>
-        GatherAsync(new HtmlMetadataPlugin(), new ByteArrayMetadataStream(source), CancellationToken.None);
+        GatherAsync(new HtmlMetadataPlugin(new RecordingTranslationRegistry()), new ByteArrayMetadataStream(source), CancellationToken.None);
 
     internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
         ByteArrayMetadataStream source, CancellationToken token)
