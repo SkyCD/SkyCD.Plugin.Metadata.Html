@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Html.Models;
-using SkyCD.Plugin.Imaging;
+using SkyCD.Media.Imaging;
 
 namespace SkyCD.Plugin.Metadata.Html.Export;
 
