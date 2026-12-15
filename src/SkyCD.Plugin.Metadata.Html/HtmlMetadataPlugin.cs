@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
@@ -33,7 +34,7 @@ public sealed class HtmlMetadataPlugin : IMetadataGatherer
 
     private readonly HtmlPluginOptions options;
 
-    public HtmlMetadataPlugin(ITranslationRegistry registry, HtmlPluginOptions? options = null)
+    public HtmlMetadataPlugin(ITranslationService registry, HtmlPluginOptions? options = null)
     {
         this.options = options ?? HtmlPluginOptions.Default;
         ArgumentNullException.ThrowIfNull(registry);
