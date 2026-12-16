@@ -33,7 +33,7 @@ This plugin reads web pages you keep as files (.html and .htm) and records what 
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Html/issues).
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
-- Development setup: .NET 10. This repository builds from the published SkyCD.SDK package, so no local SkyCD checkout is needed; restore requires access to the SkyCD GitHub Packages feed.
+- Development setup: the current .NET SDK. This repository builds from the published SkyCD.SDK package, so no local SkyCD checkout is needed; restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build src/SkyCD.Plugin.Metadata.Html/SkyCD.Plugin.Metadata.Html.csproj -c Release` and `dotnet test tests/SkyCD.Plugin.Metadata.Html.Tests/SkyCD.Plugin.Metadata.Html.Tests.csproj -c Release`.
 
 ## License
