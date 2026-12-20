@@ -208,7 +208,7 @@ public class HtmlMetadataPluginTests
         using (var input = new MetadataGatheringInput("fixture.html", source))
         {
             var properties = new Dictionary<string, object>();
-            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture.html"), properties, input, token);
+            await gatherer.GatherAsync(input, properties, token);
             return properties;
         }
     }
