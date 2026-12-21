@@ -1,9 +1,9 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Html.Exceptions;
 using SkyCD.Plugin.Metadata.Html.Export;
 using SkyCD.Plugin.Metadata.Html.Models;
@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.Html;
 /// <summary>
 /// Renders the document's leading content as a page image and publishes it as <c>image/png</c>.
 /// </summary>
-public sealed class HtmlPreviewPlugin : IMetadataGatherer
+public sealed class HtmlPreviewPlugin : IMetadataGathererCapability
 {
     public string SourceId => HtmlSchema.PreviewSchemaId;
     public string DisplayName => "HTML Preview";

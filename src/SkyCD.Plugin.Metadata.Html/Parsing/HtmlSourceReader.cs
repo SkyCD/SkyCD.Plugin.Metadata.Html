@@ -5,7 +5,7 @@ using System.Text;
 using SkyCD.Text.Encodings;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Html.Exceptions;
 
 namespace SkyCD.Plugin.Metadata.Html.Parsing;

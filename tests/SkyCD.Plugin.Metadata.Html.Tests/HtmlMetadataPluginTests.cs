@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Html.Exceptions;
 using Xunit;
 using SkyCD.Plugin.Metadata.Html.Models;
@@ -201,7 +201,7 @@ public class HtmlMetadataPluginTests
     private static Task<Dictionary<string, object>> ExtractAsync(byte[] source) =>
         GatherAsync(new HtmlMetadataPlugin(new RecordingTranslationService()), new ByteArrayMetadataStream(source), CancellationToken.None);
 
-    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer,
         ByteArrayMetadataStream source, CancellationToken token)
     {
         using (source)
