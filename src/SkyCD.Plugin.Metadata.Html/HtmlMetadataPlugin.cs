@@ -1,10 +1,9 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Html.Exceptions;
 using SkyCD.Plugin.Metadata.Html.Models;
 using SkyCD.Plugin.Metadata.Html.Parsing;
@@ -21,7 +20,7 @@ namespace SkyCD.Plugin.Metadata.Html;
 /// not carry is omitted rather than published as an empty string, so "unknown" stays distinguishable from
 /// "none". A binary file that happens to end in <c>.html</c> is reported as a decode error.
 /// </remarks>
-public sealed class HtmlMetadataPlugin : IMetadataGatherer
+public sealed class HtmlMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => HtmlSchema.MetadataSchemaId;
     public string DisplayName => "Html Metadata";
